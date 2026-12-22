@@ -8,14 +8,16 @@ On llama.cpp issue [#29774](https://github.com/ggml-org/llama.cpp/issues/29774) 
 
 ## Try it in a minute, no GPU
 
-You need Python 3 and this folder. The two logs hold the attention-layer rows from my runs of the buggy and fixed builds on CPU (the full logs are 117 MB each). From the folder that contains `xh_check.py`:
+You need Python 3 and git. The two logs hold the attention-layer rows from my runs of the buggy and fixed builds on CPU (the full logs are 117 MB each):
 
 ```
+git clone https://github.com/arjunpatil0/llama-layer-diff
+cd llama-layer-diff
 python -I xh_check.py --log-a demo/real_bug_buggy.log --log-b demo/real_bug_fixed.log
 DIFFERENT: first differs at tensor kqv_out-12, row 1 (layer 12); last equal tensor: attn_norm-12
 ```
 
-A reminder line follows the verdict: different bits do not mean the output is wrong. The exit code is 1 for DIFFERENT, 0 for SAME and 2 if the logs cannot be compared. Comparing the buggy log with itself prints `SAME`. This replay only re-compares logs I made, so it shows layer 12 and not the NaN at layer 32, which is the issue authors' report.
+Use `python3` if `python` is not found. A reminder line follows the verdict: different bits do not mean the output is wrong. The exit code is 1 for DIFFERENT, 0 for SAME and 2 if the logs cannot be compared. Comparing the buggy log with itself prints `SAME`. This replay only re-compares logs I made, so it shows layer 12 and not the NaN at layer 32, which is the issue authors' report.
 
 If you ran it, please open an issue with your OS, your Python version and the output line, whether it worked or not.
 
