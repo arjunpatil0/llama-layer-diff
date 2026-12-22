@@ -1,0 +1,3 @@
+llama.cpp commit the patch was written against: 3432cc9afa7624e8ce6bf6d6da65f7cf05a40f41
+It also applied cleanly to af6b5243d6871923dfecbe06814bd566d9dc383b and 7f24aacde32af15559747050b7073e7dc34fe02e (the real-bug replay).
+Apply with: git apply tensor_hash_option.diff
