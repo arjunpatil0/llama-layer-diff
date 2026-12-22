@@ -57,7 +57,7 @@ DIFFERENT is not a bug report.
 2. `-fa on` vs `-fa off`: the layer-0 line above.
 3. Fault build with `--env-a XH_CASE=0 --env-b XH_CASE=5 --filter "(ffn_out|l_out)-"`:
    `DIFFERENT: first differs at tensor l_out-23, row 0 (layer 23); last equal tensor: ffn_out-23`.
-   This used a private fault build and cannot be reproduced.
+   This used a fault build I did not publish, so it cannot be reproduced.
 
 ## Three optional extras
 - `--bin-b DIR`: side B uses this build folder instead of `--bin`, to compare a build before and after a code change. A large upgrade changes almost everything from layer 0 (cannot locate); small changes can be located.

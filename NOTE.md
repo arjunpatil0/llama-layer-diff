@@ -26,7 +26,7 @@ To try the tool on a bug I did not plant, I used llama.cpp issue #29774. On CPU,
 
 I built the commit before the fix and the fix itself, added the fingerprint patch to both, and ran both on an 8,196-token prompt with the same flags (`-fa on`). I wrote my prediction and the scoring rule down first (`evidence/REPLAY_PLAN.md`, SHA-256 `56bf2d0330906577dbfeda5e859a7ed35147013160742f2a5c051cdb6f8646e7`). The issue's own tool confirmed the bug here: 189 non-finite sums on the buggy build and none on the fixed one.
 
-x-hash reported the first difference at `kqv_out-12`, with `attn_norm-12` as the last equal tensor. That is the right operation, and the fix changed that kernel. It is the first attention layer in this hybrid model, not layer 32. The buggy kernel runs in every attention layer, so the rounding difference starts at the first one, long before the overflow. In this case the first difference is twenty layers earlier than the first non-finite value.
+x-hash reported the first difference at `kqv_out-12`, with `attn_norm-12` as the last equal tensor. That is the right operation, and the fix changed that kernel. It is the first attention layer in this hybrid model, not layer 32. The buggy kernel runs in every attention layer, so the numbers first differ at the first one, long before the overflow. I did not test whether rounding is the cause. In this case the first difference is twenty layers earlier than the first non-finite value.
 
 ## What this does not show
 

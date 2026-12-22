@@ -19,7 +19,7 @@ DIFFERENT: first differs at tensor kqv_out-12, row 1 (layer 12); last equal tens
 
 Use `python3` if `python` is not found. A reminder line follows the verdict: different bits do not mean the output is wrong. The exit code is 1 for DIFFERENT, 0 for SAME and 2 if the logs cannot be compared. Comparing the buggy log with itself prints `SAME`. This replay only re-compares logs I made, so it shows layer 12 and not the NaN at layer 32, which is the issue authors' report.
 
-If you ran it, please open an issue with your OS, your Python version and the output line, whether it worked or not.
+If you ran it, please reply in the discussion thread or open an issue with your OS, your Python version and the output line, whether it worked or not.
 
 Running x-hash on your own model needs a patched llama.cpp, which is a bigger step: see BUILD.md. The write-up of what these tests do and do not show is in [NOTE.md](NOTE.md).
 
@@ -34,7 +34,7 @@ DIFFERENT: first differs at tensor kqv_out-12 (layer 12); last equal tensor: att
 operation hint: attention computation or output projection
 ```
 
-The operation hint matches the fix, which changed the attention kernel. The layer is not the one in the issue. The buggy kernel runs in every attention layer, so the rounding difference starts at the first one (layer 12), long before anything overflows. Layer 12 is where the numbers first differ, not proof of where harm starts. As a control I also ran llama.cpp's `llama-eval-callback`, which prints each tensor's sum: 189 non-finite values on the buggy build, none on the fixed one.
+The operation hint matches the fix, which changed the attention kernel. The layer is not the one in the issue. The buggy kernel runs in every attention layer, so the numbers first differ at the first one (layer 12), long before anything overflows. I did not test whether rounding is the cause. Layer 12 is where the numbers first differ, not proof of where harm starts. As a control I also ran llama.cpp's `llama-eval-callback`, which prints each tensor's sum: 189 tensors with non-finite sums on the buggy build, none on the fixed one.
 
 ## Settings changes
 
@@ -58,7 +58,7 @@ On this machine the GPU gave the same numbers when I ran the same settings twice
 
 I planted faults in llama.cpp and asked a fresh AI model to find them without saying where they were. It found the layer and the operation in 4 of 4 cases, with no false alarm on 2 clean controls. The test is small, and a plain first-difference script finds the same tensor.
 
-One of the planted faults was an epsilon change in layer 5's norm. It moved the layer output by about 4e-11 (relative squared error), far below any tolerance I would normally set, and the hashes caught it.
+One of the planted faults was an epsilon change in layer 5's norm. It moved the layer output by about 4e-11 (normalised squared error), far below any tolerance I would normally set, and the hashes caught it.
 
 ## Size did not separate settings from faults
 
@@ -74,7 +74,10 @@ I tested whether the size of a difference separates harmless settings changes fr
 
 - Two models, one laptop: Qwen3-1.7B for the settings changes and planted faults, Nemotron-3-Nano-4B (CPU only) for the real bug. Windows and WSL Ubuntu.
 - Your own runs need a patched llama.cpp (a `--tensor-hash` option for `llama-debug`), pinned to one commit. The replay above needs none of that.
-- One real bug. The other faults were planted by me.
+- One real bug. The other faults were planted by me, and that test was not fully blind: the case switch was readable as a string inside a build file on the same machine, and the report on the planted faults told me, not the agent that did the finding, which two cases were clean.
+- The tool did not locate a planted fault when the two runs also differed in settings, and after an upgrade across many llama.cpp commits everything differed from layer 0.
+- The operation hint worked here because of the tensor name `kqv_out`. It was built from Qwen3 tensor names and is not general.
+- `patch/tensor_hash_option.diff` modifies llama.cpp and contains excerpts of it (MIT, Copyright (c) 2023-2026 The ggml authors). x-hash is not affiliated with llama.cpp, Qwen or NVIDIA.
 - Nobody but me has used it yet.
 
 ## Run it on your own model
