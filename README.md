@@ -77,6 +77,8 @@ I tested whether the size of a difference separates harmless settings changes fr
 - One real bug. The other faults were planted by me, and that test was not fully blind: the case switch was readable as a string inside a build file on the same machine, and the report on the planted faults told me, not the agent that did the finding, which two cases were clean.
 - The tool did not locate a planted fault when the two runs also differed in settings, and after an upgrade across many llama.cpp commits everything differed from layer 0.
 - The operation hint worked here because of the tensor name `kqv_out`. It was built from Qwen3 tensor names and is not general.
+- Hashing makes llama.cpp compute the graph node by node, so a hashed run may not take exactly the path of a normal run (the patch's own documentation says so).
+- The row hash is a 64-bit FNV-1a with a mistyped starting value (`1469598103934665603`, the standard one ends in `6037`). It still compares two runs correctly, and I left it so the published hashes stay valid.
 - `patch/tensor_hash_option.diff` modifies llama.cpp and contains excerpts of it (MIT, Copyright (c) 2023-2026 The ggml authors). x-hash is not affiliated with llama.cpp, Qwen or NVIDIA.
 - Nobody but me has used it yet.
 

@@ -7,17 +7,11 @@ Exit code: 0 SAME, 1 DIFFERENT, 2 INVALID.
 """
 import argparse
 import hashlib
-import re
 import sys
 
 
-def layer_key(name):
-    m = re.match(r"l_out-(\d+)$", name)
-    return (0, int(m.group(1))) if m else (1, name)
-
-
 def load(path):
-    graphs, warm = {}, []
+    graphs, warm, order = {}, [], {}  # order: tensor name -> position of first appearance (the order the model ran them)
     with open(path, encoding="utf-8") as f:
         for line in f:
             p = line.split()
@@ -26,6 +20,7 @@ def load(path):
             if p[0] == "0":
                 warm.append(line.strip())
             else:
+                order.setdefault(p[1], len(order))
                 graphs.setdefault(int(p[0]), []).append((p[1], int(p[2]), int(p[3]), p[4]))
     rows, base = {}, 0
     for g in sorted(graphs):
@@ -35,7 +30,7 @@ def load(path):
             rows[(base + ntok - n + r, name)] = h
         base += ntok
     fp = hashlib.sha256("\n".join(warm).encode()).hexdigest()[:16] if warm else "none"
-    return rows, base, fp
+    return rows, base, fp, order
 
 
 def main():
@@ -45,9 +40,9 @@ def main():
     ap.add_argument("--out-a")
     ap.add_argument("--out-b")
     args = ap.parse_args()
-    a, na, fa = load(args.a)
-    b, nb, fb = load(args.b)
-    shared = sorted(set(a) & set(b), key=lambda k: (k[0], layer_key(k[1])))
+    a, na, fa, order = load(args.a)
+    b, nb, fb, _ = load(args.b)
+    shared = sorted(set(a) & set(b), key=lambda k: (k[0], order[k[1]]))
     only_a, only_b = len(set(a) - set(b)), len(set(b) - set(a))
     diff = [k for k in shared if a[k] != b[k]]
     print(f"token positions: {na} vs {nb}")
